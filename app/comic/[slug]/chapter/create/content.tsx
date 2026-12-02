@@ -70,9 +70,10 @@ export default function CreateChapterContent({
   const [contentType, setContentType] = useState(
     initialCensorships.length > 0 ? initialCensorships[0].id : "",
   );
-  const [nextChapterNumber, setNextChapterNumber] = useState(
-    initialNextChapterNumber,
+  const [chapterMain, setChapterMain] = useState(
+    parseInt(initialNextChapterNumber, 10) || 1,
   );
+  const [chapterSub, setChapterSub] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
@@ -111,7 +112,7 @@ export default function CreateChapterContent({
           "0",
         );
 
-        setNextChapterNumber(nextNumber);
+        setChapterMain(parseInt(nextNumber, 10) || 1);
       } catch (error) {
         console.error(error);
       }
@@ -215,10 +216,11 @@ export default function CreateChapterContent({
     setIsSaving(true);
     setUploadProgress(0);
     try {
+      const formattedChapterNumber = `${chapterMain}.${chapterSub}`;
       const payload = {
         comic_id: slug,
-        title: chapterTitle.trim() || `Chapter ${nextChapterNumber}`,
-        chapter_number: nextChapterNumber,
+        title: chapterTitle.trim() || `Chapter ${formattedChapterNumber}`,
+        chapter_number: formattedChapterNumber,
         language_code: language,
         censorship_id: contentType,
         pages: pages.map((page, index) => ({
@@ -319,7 +321,7 @@ export default function CreateChapterContent({
                 </span>
 
                 <span className="rounded-lg border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-xs font-bold text-amber-300">
-                  #{nextChapterNumber}
+                  #{chapterMain},{chapterSub}
                 </span>
               </div>
             </div>
@@ -394,6 +396,34 @@ export default function CreateChapterContent({
             <div className="space-y-5">
               <div>
                 <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                  Chapter Number
+                </label>
+                <div className="flex items-center gap-2">
+                  <div className="flex flex-1 items-center gap-2 rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-2">
+                    <span className="text-xs font-semibold text-zinc-400">
+                      Ch.
+                    </span>
+                    <input
+                      type="number"
+                      min="0"
+                      value={chapterMain}
+                      onChange={(e) => setChapterMain(Number(e.target.value))}
+                      className="w-16 bg-transparent text-center text-sm font-bold text-indigo-400 outline-none"
+                    />
+                    <span className="font-bold text-zinc-600">.</span>
+                    <input
+                      type="number"
+                      min="0"
+                      value={chapterSub}
+                      onChange={(e) => setChapterSub(Number(e.target.value))}
+                      className="w-16 bg-transparent text-center text-sm font-bold text-indigo-400 outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
                   Chapter Title
                 </label>
 
@@ -401,7 +431,7 @@ export default function CreateChapterContent({
                   type="text"
                   value={chapterTitle}
                   onChange={(e) => setChapterTitle(e.target.value)}
-                  placeholder={`Chapter ${nextChapterNumber}`}
+                  placeholder={`Chapter ${chapterMain}.${chapterSub}`}
                   className="w-full rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white outline-none transition focus:border-indigo-500"
                 />
               </div>
