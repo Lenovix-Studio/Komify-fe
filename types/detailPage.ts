@@ -1,3 +1,11 @@
+export type MetadataType =
+  | "parody"
+  | "character"
+  | "author"
+  | "artist"
+  | "group"
+  | "tag";
+
 export type ComicMetadata = {
   id: string;
   title: string;

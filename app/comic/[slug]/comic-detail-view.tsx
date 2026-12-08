@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -17,6 +18,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   DndContext,
+  DragEndEvent,
   PointerSensor,
   useSensor,
   useSensors,
@@ -38,16 +40,22 @@ import {
   Plus,
   GripVertical,
   Check,
-  ArrowUpDown,
   Search,
   Dices,
   Loader2,
   Download,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Header } from "@/components/header";
 import { BACKEND_URL } from "@/lib/constant";
-import { ComicChapter, ComicMetadata } from "@/types/detailPage";
+import { ComicChapter, ComicMetadata, MetadataType } from "@/types/detailPage";
 import { MetadataRow } from "@/components/MetadataRow";
 import { SortableChapterCard } from "@/components/SortableChapterCard";
 import { RatingWidget } from "@/components/RatingWidget";
@@ -61,50 +69,39 @@ const statusPremiumStyles: Record<string, string> = {
   Unknown: "bg-zinc-500 shadow-zinc-500/20 text-white",
 };
 
-const metadataStyles = {
-  parody:
-    "border-slate-200 bg-slate-100/80 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700",
-  character:
-    "border-slate-200 bg-slate-100/80 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700",
-  author:
-    "border-slate-200 bg-slate-100/80 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700",
-  artist:
-    "border-slate-200 bg-slate-100/80 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700",
-  group:
-    "border-slate-200 bg-slate-100/80 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700",
-  tag: "border-slate-200 bg-slate-100/80 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700",
-} as const;
-
-type MetadataType = keyof typeof metadataStyles;
-
 interface ComicDetailViewProps {
   initialComic: ComicMetadata;
   initialChapters: ComicChapter[];
-  slug: string;
 }
 
 export function ComicDetailView({
   initialComic,
   initialChapters,
-  slug,
 }: ComicDetailViewProps) {
   const router = useRouter();
 
   const [comic, setComic] = useState<ComicMetadata>(initialComic);
   const [chapters, setChapters] = useState<ComicChapter[]>(initialChapters);
-  const [cacheKey, setCacheKey] = useState<string>("");
+  const [cacheKey, setCacheKey] = useState(initialComic.updated_at);
+  const [previousComic, setPreviousComic] = useState(initialComic);
+  const [previousChapters, setPreviousChapters] = useState(initialChapters);
 
-  useEffect(() => {
+  if (initialComic !== previousComic) {
+    setPreviousComic(initialComic);
     setComic(initialComic);
-    setCacheKey(String(Date.now()));
-  }, [initialComic]);
+    setCacheKey(initialComic.updated_at);
+  }
 
-  useEffect(() => {
+  if (initialChapters !== previousChapters) {
+    setPreviousChapters(initialChapters);
     setChapters(initialChapters);
-  }, [initialChapters]);
+  }
+
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortOrder, setSortOrder] = useState<"latest" | "az">("latest");
+  const [sortOrder, setSortOrder] = useState<
+    "latest" | "az" | "chapter-asc" | "chapter-desc"
+  >("latest");
   const [isOrderingMode, setIsOrderingMode] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
   const [bookmarkLoading, setBookmarkLoading] = useState(false);
@@ -169,7 +166,7 @@ export function ComicDetailView({
     }),
   );
 
-  const handleDragEnd = (event: any) => {
+  const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
     setChapters((items) => {
@@ -217,6 +214,15 @@ export function ComicDetailView({
         { numeric: true, sensitivity: "base" },
       );
     }
+    if (sortOrder === "chapter-asc" || sortOrder === "chapter-desc") {
+      const chapterOrder = a.chapter_number.localeCompare(
+        b.chapter_number,
+        undefined,
+        { numeric: true, sensitivity: "base" },
+      );
+      return sortOrder === "chapter-asc" ? chapterOrder : -chapterOrder;
+    }
+
     const dateA = a.published_at ? new Date(a.published_at).getTime() : 0;
     const dateB = b.published_at ? new Date(b.published_at).getTime() : 0;
     if (dateA !== dateB) return dateB - dateA;
@@ -232,16 +238,11 @@ export function ComicDetailView({
     1,
     Math.ceil(displayChapters.length / CHAPTERS_PER_PAGE),
   );
+  const visiblePage = Math.min(currentPage, totalPages);
   const paginatedChapters = displayChapters.slice(
-    (currentPage - 1) * CHAPTERS_PER_PAGE,
-    currentPage * CHAPTERS_PER_PAGE,
+    (visiblePage - 1) * CHAPTERS_PER_PAGE,
+    visiblePage * CHAPTERS_PER_PAGE,
   );
-
-  useEffect(() => {
-    if (currentPage > totalPages) {
-      setCurrentPage(totalPages);
-    }
-  }, [displayChapters, currentPage, totalPages]);
 
   const handleDeleteComic = async () => {
     if (!comic?.id) return;
@@ -401,16 +402,16 @@ export function ComicDetailView({
               <div className="relative">
                 <div className="absolute inset-0 scale-95 rounded-4xl bg-primary/10 blur-2xl" />
                 <div className="relative overflow-hidden rounded-4xl border border-border/80 bg-card shadow-sm">
-                  <div
-                    className="relative w-full overflow-hidden bg-muted/40 flex items-center justify-center"
-                    style={{ minHeight: "300px" }}
-                  >
+                  <div className="relative aspect-[2/3] w-full overflow-hidden bg-muted/40">
                     {comic.cover_path ? (
-                      <img
+                      <Image
                         src={`${BACKEND_URL}${comic.cover_path}${cacheKey ? `?t=${cacheKey}` : ""}`}
                         alt={comic.title}
-                        loading="eager"
-                        className="w-full h-auto object-contain max-h-[600px]"
+                        fill
+                        priority
+                        unoptimized
+                        sizes="300px"
+                        className="object-contain"
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-xs font-medium text-muted-foreground">
@@ -658,7 +659,7 @@ export function ComicDetailView({
                         chapter_number: String(idx + 1).padStart(3, "0"),
                       })),
                     );
-                  } catch (e) {
+                  } catch {
                     toast.error("Failed to save order");
                   }
                 }
@@ -698,16 +699,38 @@ export function ComicDetailView({
               <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/70 pointer-events-none" />
             </div>
 
-            <button
-              onClick={() => {
-                setSortOrder((prev) => (prev === "latest" ? "az" : "latest"));
-                setCurrentPage(1);
+            <Select
+              value={sortOrder}
+              onValueChange={(value) => {
+                if (
+                  value === "latest" ||
+                  value === "az" ||
+                  value === "chapter-asc" ||
+                  value === "chapter-desc"
+                ) {
+                  setSortOrder(value);
+                  setCurrentPage(1);
+                }
               }}
-              className="flex h-11 items-center justify-center gap-2 rounded-2xl border border-border/80 bg-card px-4 text-sm font-medium text-foreground transition-all duration-200 hover:border-primary/40 hover:bg-accent/60 active:scale-95 shadow-xs"
+              disabled={isOrderingMode}
             >
-              <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
-              <span>{sortOrder === "latest" ? "Terbaru" : "A-Z"}</span>
-            </button>
+              <SelectTrigger
+                aria-label="Sort chapters"
+                className="h-11 w-full rounded-2xl border-border/80 bg-card px-4 text-sm shadow-xs sm:w-52"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="latest">Terbaru</SelectItem>
+                <SelectItem value="chapter-asc">
+                  Nomor chapter (naik)
+                </SelectItem>
+                <SelectItem value="chapter-desc">
+                  Nomor chapter (turun)
+                </SelectItem>
+                <SelectItem value="az">Judul A-Z</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
@@ -748,8 +771,8 @@ export function ComicDetailView({
         {totalPages > 1 && (
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
             <button
-              disabled={currentPage === 1}
-              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+              disabled={visiblePage === 1}
+              onClick={() => setCurrentPage(Math.max(visiblePage - 1, 1))}
               className="rounded-2xl border border-border/80 bg-card px-4 py-3 text-sm font-medium text-foreground hover:bg-accent/60 disabled:cursor-not-allowed disabled:opacity-50 transition-colors shadow-xs"
             >
               Previous
@@ -761,7 +784,7 @@ export function ComicDetailView({
                   key={page}
                   onClick={() => setCurrentPage(page)}
                   className={`h-11 min-w-11 rounded-2xl px-4 text-sm font-semibold transition-colors ${
-                    page === currentPage
+                    page === visiblePage
                       ? "bg-primary text-primary-foreground shadow-xs"
                       : "border border-border/80 bg-card text-foreground hover:border-primary/50 hover:bg-accent/60 shadow-xs"
                   }`}
@@ -772,9 +795,9 @@ export function ComicDetailView({
             )}
 
             <button
-              disabled={currentPage === totalPages}
+              disabled={visiblePage === totalPages}
               onClick={() =>
-                setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                setCurrentPage(Math.min(visiblePage + 1, totalPages))
               }
               className="rounded-2xl border border-border/80 bg-card px-4 py-3 text-sm font-medium text-foreground hover:bg-accent/60 disabled:cursor-not-allowed disabled:opacity-50 transition-colors shadow-xs"
             >

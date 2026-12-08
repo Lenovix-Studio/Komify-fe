@@ -77,7 +77,6 @@ export default async function ComicDetailPage({ params }: PageProps) {
     <ComicDetailView
       initialComic={comic}
       initialChapters={chaptersData?.data ?? []}
-      slug={slug}
     />
   );
 }
