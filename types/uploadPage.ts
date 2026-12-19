@@ -15,6 +15,7 @@ export type Chapter = {
   main: number;
   sub: number;
   title: string;
+  source_link: string;
   censorship_id: string;
   language: string;
   pages: string[];

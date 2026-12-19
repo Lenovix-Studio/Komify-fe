@@ -88,6 +88,8 @@ export default function UploadPageClient({
     { url: "", main: 1, sub: 0, title: "" },
   ]);
   const [extracting, setExtracting] = useState(false);
+  const [debugBrowser, setDebugBrowser] = useState(true);
+  const [keepBrowserOpen, setKeepBrowserOpen] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
   const [activeUploadChapterId, setActiveUploadChapterId] = useState<
     string | null
@@ -123,6 +125,7 @@ export default function UploadPageClient({
       main: 1,
       sub: 0,
       title: "",
+      source_link: "",
       censorship_id: censorships[0]?.id || "",
       language: languages[0]?.code || "en",
       pages: [],
@@ -202,6 +205,7 @@ export default function UploadPageClient({
           main: Number(ch.main),
           sub: Number(ch.sub || 0),
           title: ch.title?.trim() || null,
+          source_link: ch.source_link?.trim() || null,
           censorship_id: ch.censorship_id,
           language: ch.language,
           pagesCount: ch.pages.length,
@@ -423,6 +427,7 @@ export default function UploadPageClient({
           main: lastMain + 1,
           sub: 0,
           title: "",
+          source_link: "",
           censorship_id: defaultCensorshipId,
           language: defaultLanguage,
           pages: [],
@@ -659,7 +664,11 @@ export default function UploadPageClient({
           );
         }
 
-        const result = await extractMetadataAction(url);
+        const result = await extractMetadataAction(
+          url,
+          debugBrowser,
+          keepBrowserOpen,
+        );
         if (!result.success || !result.data) {
           throw new Error(
             result.message || `Failed to extract metadata from ${url}`,
@@ -697,6 +706,7 @@ export default function UploadPageClient({
         newChapters.push({
           id: crypto.randomUUID(),
           title: chapTitle,
+          source_link: url,
           main: item.main,
           sub: item.sub,
           censorship_id: censorships.length > 0 ? censorships[0].id : "",
@@ -1094,6 +1104,10 @@ export default function UploadPageClient({
         setExtractItems={setExtractItems}
         onExtract={handleExtract}
         isExtracting={extracting}
+        debugBrowser={debugBrowser}
+        setDebugBrowser={setDebugBrowser}
+        keepBrowserOpen={keepBrowserOpen}
+        setKeepBrowserOpen={setKeepBrowserOpen}
       />
 
       {/* FIX METADATA MODAL */}

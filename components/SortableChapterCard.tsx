@@ -9,6 +9,7 @@ import {
   Image as ImageIcon,
   BookOpen,
   Download,
+  ExternalLink,
 } from "lucide-react";
 import { ComicChapter } from "@/types/detailPage";
 import { downloadChapterAsZip } from "@/lib/downloader";
@@ -154,6 +155,19 @@ export function SortableChapterCard({
           <Download className="h-4 w-4 text-muted-foreground transition group-hover/btn:scale-110 group-hover/btn:text-primary" />
           <span className="hidden sm:inline">Download</span>
         </button>
+
+        {chapter.source_link && (
+          <a
+            href={chapter.source_link}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`Open source link for chapter ${chapter.chapter_number}`}
+            className="group/btn flex h-12 items-center gap-2 rounded-2xl border border-border/80 bg-background px-3.5 py-2 text-sm font-medium text-muted-foreground transition-all duration-200 hover:border-primary/50 hover:bg-accent hover:text-foreground shadow-xs"
+          >
+            <ExternalLink className="h-4 w-4 transition group-hover/btn:scale-110 group-hover/btn:text-primary" />
+            <span className="hidden sm:inline">Source</span>
+          </a>
+        )}
 
         <Link
           href={`/comic/${comicId}/chapter/${chapter.id}`}

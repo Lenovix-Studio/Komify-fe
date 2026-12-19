@@ -78,6 +78,7 @@ export type ComicChapter = {
   id: string;
   title: string;
   chapter_number: string;
+  source_link: string | null;
   total_pages: number;
   published_at: string;
 

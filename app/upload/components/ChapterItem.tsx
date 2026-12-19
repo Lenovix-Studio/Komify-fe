@@ -197,6 +197,23 @@ export const ChapterItem: React.FC<ChapterItemProps> = ({
             </Select>
           </div>
 
+          {/* Source Link */}
+          <div className="space-y-1.5 sm:col-span-2 md:col-span-4">
+            <Label className="text-xs font-medium">
+              Source Link{" "}
+              <span className="text-muted-foreground">(Optional)</span>
+            </Label>
+            <Input
+              type="url"
+              placeholder="https://example.com/chapter/1"
+              value={chapter.source_link}
+              onChange={(e) =>
+                updateChapter(chapter.id, "source_link", e.target.value)
+              }
+              className="h-10 rounded-xl bg-muted/30"
+            />
+          </div>
+
           {/* Upload Section */}
           {chapter.pages.length === 0 ? (
             <label

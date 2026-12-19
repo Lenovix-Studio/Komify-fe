@@ -76,9 +76,9 @@ export default function ChapterEditContent({
 
   const [chapterMain, setChapterMain] = useState<number>(initialMain);
   const [chapterSub, setChapterSub] = useState<number>(initialSub);
-
   const [chapterMetadata, setChapterMetadata] = useState({
     title: initialChapterData?.title || "",
+    source_link: initialChapterData?.source_link || "",
     censorship_id:
       censorships.find((c) => c.id === initialChapterData?.censorship?.id)
         ?.id ||
@@ -131,6 +131,7 @@ export default function ChapterEditContent({
       const formattedChapterNumber = `${chapterMain}.${chapterSub}`;
       const payload = {
         title: chapterMetadata.title,
+        source_link: chapterMetadata.source_link.trim() || null,
         chapter_number: formattedChapterNumber,
         censorship_id: chapterMetadata.censorship_id,
         language_code: chapterMetadata.language_code,
@@ -495,6 +496,27 @@ export default function ChapterEditContent({
                       title: e.target.value,
                     }))
                   }
+                  className="w-full rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white outline-none transition focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                  Source Link{" "}
+                  <span className="text-[10px] normal-case tracking-normal">
+                    (Optional)
+                  </span>
+                </label>
+                <input
+                  type="url"
+                  value={chapterMetadata.source_link}
+                  onChange={(e) =>
+                    setChapterMetadata((prev) => ({
+                      ...prev,
+                      source_link: e.target.value,
+                    }))
+                  }
+                  placeholder="https://example.com/chapter/1"
                   className="w-full rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white outline-none transition focus:border-indigo-500"
                 />
               </div>

@@ -28,6 +28,10 @@ interface ExtractModalProps {
   setExtractItems: React.Dispatch<React.SetStateAction<ExtractItem[]>>;
   onExtract: () => void;
   isExtracting: boolean;
+  debugBrowser: boolean;
+  setDebugBrowser: React.Dispatch<React.SetStateAction<boolean>>;
+  keepBrowserOpen: boolean;
+  setKeepBrowserOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export function ExtractModal({
@@ -37,6 +41,10 @@ export function ExtractModal({
   setExtractItems,
   onExtract,
   isExtracting,
+  debugBrowser,
+  setDebugBrowser,
+  keepBrowserOpen,
+  setKeepBrowserOpen,
 }: ExtractModalProps) {
   const addItem = () => {
     setExtractItems((prev) => {
@@ -167,6 +175,28 @@ export function ExtractModal({
               <Plus className="h-4 w-4 mr-2" />
               Add URL
             </Button>
+
+            <div className="mt-3 space-y-2 rounded-2xl border border-zinc-200 bg-white p-3.5">
+              <label className="flex items-center gap-2.5 text-sm text-zinc-700">
+                <input
+                  type="checkbox"
+                  checked={debugBrowser}
+                  onChange={(event) => setDebugBrowser(event.target.checked)}
+                  className="h-4 w-4 rounded border-zinc-300 accent-indigo-600"
+                />
+                Show Chromium browser
+              </label>
+              <label className="flex items-center gap-2.5 text-sm text-zinc-700">
+                <input
+                  type="checkbox"
+                  checked={keepBrowserOpen}
+                  disabled={!debugBrowser}
+                  onChange={(event) => setKeepBrowserOpen(event.target.checked)}
+                  className="h-4 w-4 rounded border-zinc-300 accent-indigo-600 disabled:opacity-50"
+                />
+                Keep browser open after extraction
+              </label>
+            </div>
           </div>
         </div>
 

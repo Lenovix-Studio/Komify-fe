@@ -11,6 +11,7 @@ import {
   Pencil,
   ZoomIn,
   ZoomOut,
+  ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
 import { BACKEND_URL } from "@/lib/constant";
@@ -267,6 +268,17 @@ export default function ChapterReaderContent({
 
           {/* Right Side: Action Button */}
           <div className="flex shrink-0 items-center gap-2">
+            {chapter.source_link && (
+              <a
+                href={chapter.source_link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-border/80 bg-card px-3 text-sm font-semibold text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground sm:px-4"
+              >
+                <ExternalLink className="h-4 w-4" />
+                <span className="hidden sm:inline">Source</span>
+              </a>
+            )}
             <button
               onClick={handleTranslate}
               disabled={isTranslating}

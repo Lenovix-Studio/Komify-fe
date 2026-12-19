@@ -47,6 +47,8 @@ export async function publishComicAction(
 
 export async function extractMetadataAction(
   url: string,
+  debugBrowser = false,
+  keepBrowserOpen = false,
 ): Promise<ActionResult> {
   try {
     const response = await fetch(`${BACKEND_URL}/scraper/metadata`, {
@@ -54,7 +56,7 @@ export async function extractMetadataAction(
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ url }),
+      body: JSON.stringify({ url, debugBrowser, keepBrowserOpen }),
     });
 
     if (!response.ok) {
