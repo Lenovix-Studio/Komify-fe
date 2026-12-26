@@ -11,6 +11,7 @@ import {
   Sparkles,
   Loader2,
   HelpCircle,
+  FileText,
 } from "lucide-react";
 import {
   PointerSensor,
@@ -112,6 +113,8 @@ export default function UploadPageClient({
   const [metadata, setMetadata] = useState({
     title: "",
     alternative_title: "",
+    description: "",
+    source_url: "",
     parodies: "",
     characters: "",
     artists: "",
@@ -872,9 +875,9 @@ export default function UploadPageClient({
         }
       />
 
-      <main className="mx-auto grid max-w-7xl grid-cols-4 px-6 pb-10 mt-6 gap-6.5">
+      <main className="mx-auto grid max-w-7xl grid-cols-1 px-6 pb-10 mt-6 gap-6.5 lg:grid-cols-4">
         {/* cover and status */}
-        <div className="col-span-1">
+        <div className="lg:col-span-1">
           <Card className="rounded-3xl p-6 shadow-sm transition-all border-border/80 h-126">
             <input
               type="file"
@@ -999,7 +1002,7 @@ export default function UploadPageClient({
           </Card>
         </div>
 
-        <div className="col-span-3">
+        <div className="lg:col-span-2">
           <Card className="h-fit rounded-3xl p-6 shadow-sm transition-all border-border/80">
             <div className="space-y-4">
               {fields
@@ -1064,7 +1067,62 @@ export default function UploadPageClient({
                     </div>
                   </div>
                 ))}
+
+              {activeTemplate?.toLowerCase() === "manhwa" && (
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-foreground/80">
+                    Source Manhwa
+                  </Label>
+                  <Input
+                    type="url"
+                    value={metadata.source_url}
+                    onChange={(e) =>
+                      setMetadata((prev) => ({
+                        ...prev,
+                        source_url: e.target.value,
+                      }))
+                    }
+                    placeholder="https://example.com/manhwa/title"
+                    className="w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm"
+                  />
+                </div>
+              )}
             </div>
+          </Card>
+        </div>
+
+        <div className="lg:col-span-1">
+          <Card className="flex h-full min-h-126 flex-col rounded-3xl p-6 shadow-sm transition-all border-border/80">
+            <div className="mb-4 flex items-center justify-between border-b border-border/60 pb-3.5">
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <FileText className="h-4 w-4" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-foreground">
+                    Synopsis
+                  </h2>
+                  <p className="text-[11px] text-muted-foreground">
+                    Deskripsi & ringkasan cerita
+                  </p>
+                </div>
+              </div>
+              <span className="font-mono text-[11px] text-muted-foreground">
+                {metadata.description.length} karakter
+              </span>
+            </div>
+            <textarea
+              rows={16}
+              value={metadata.description}
+              onChange={(e) =>
+                setMetadata((prev) => ({
+                  ...prev,
+                  description: e.target.value,
+                }))
+              }
+              placeholder="Tuliskan sinopsis atau deskripsi lengkap di sini..."
+              className="min-h-90 w-full flex-1 resize-none rounded-2xl border border-input bg-background p-4 text-xs leading-relaxed text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
           </Card>
         </div>
 

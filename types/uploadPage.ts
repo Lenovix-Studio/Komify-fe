@@ -37,6 +37,8 @@ export type Area = {
 export type MetadataResponse = {
   title?: string;
   alternative_title?: string;
+  description?: string;
+  source_url?: string;
   language?: string;
   parodies?: string[];
   characters?: string[];
