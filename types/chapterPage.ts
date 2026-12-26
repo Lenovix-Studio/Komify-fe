@@ -125,3 +125,9 @@ export type EditablePage = {
   isExisting?: boolean;
   isReplaced?: boolean;
 };
+
+export type SortablePageCardProps = {
+  page: EditablePage;
+  onDelete: (id: string) => void;
+  onReplace: (id: string, file: File) => void;
+};

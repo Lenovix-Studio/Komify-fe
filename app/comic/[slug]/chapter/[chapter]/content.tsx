@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { BACKEND_URL } from "@/lib/constant";
 import { ChapterDetail } from "@/types/chapterPage";
 import { formatChapterNumber } from "@/lib/utils";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function ChapterReaderContent({
   slug,
@@ -268,6 +269,7 @@ export default function ChapterReaderContent({
 
           {/* Right Side: Action Button */}
           <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle />
             {chapter.source_link && (
               <a
                 href={chapter.source_link}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BookOpenText, Search, X, Dices, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export interface HeaderProps {
   searchValue?: string;
@@ -121,7 +122,10 @@ export function Header({
         </div>
 
         <div className="flex items-center gap-2 shrink-0 flex-1 justify-end">
-          <nav className="flex items-center gap-2">{rightContent}</nav>
+          <nav className="flex items-center gap-2">
+            {rightContent}
+            <ThemeToggle />
+          </nav>
         </div>
       </div>
     </header>

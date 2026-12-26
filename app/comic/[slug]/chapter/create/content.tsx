@@ -44,6 +44,7 @@ import {
   ChapterListResponse,
   Language,
 } from "@/types/chapterPage";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const getDefaultLanguageCode = (languages: Language[]) =>
   languages.find(
@@ -292,43 +293,45 @@ export default function CreateChapterContent({
   };
 
   return (
-    <main className="min-h-screen bg-zinc-950">
+    <main className="min-h-screen bg-background text-foreground">
       {/* ================= HEADER ================= */}
-      <header className="sticky top-0 z-40 border-b border-zinc-800 bg-zinc-950/80 backdrop-blur-xl">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center px-6 py-4">
+      <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-xl">
+        <div className="grid grid-cols-1 gap-3 px-4 py-3 sm:px-6 md:grid-cols-[1fr_auto_1fr] md:py-4">
           {/* LEFT */}
           <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-zinc-500">
+            <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
               Create Chapter
             </p>
 
-            <h1 className="text-2xl font-black text-white">Add New Chapter</h1>
+            <h1 className="text-2xl font-black text-foreground">
+              Add New Chapter
+            </h1>
           </div>
 
           {/* CENTER */}
           <div className="flex justify-center">
-            <div className="flex items-center gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/80 px-5 py-3 backdrop-blur-sm">
+            <div className="hidden items-center gap-3 rounded-2xl border border-border bg-card px-5 py-3 backdrop-blur-sm md:flex">
               {/* Comic ID */}
               <div className="flex items-center gap-2">
                 <div className="h-2 w-2 rounded-full bg-indigo-400" />
 
-                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Comic ID
                 </span>
 
-                <span className="font-mono text-sm font-bold text-white">
+                <span className="font-mono text-sm font-bold text-foreground">
                   #{slug}
                 </span>
               </div>
 
               {/* Divider */}
-              <div className="h-5 w-px bg-zinc-800" />
+              <div className="h-5 w-px bg-border" />
 
               {/* Chapter Number */}
               <div className="flex items-center gap-2">
                 <BookOpen className="h-3.5 w-3.5 text-amber-400" />
 
-                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Chapter
                 </span>
 
@@ -341,8 +344,9 @@ export default function CreateChapterContent({
 
           {/* RIGHT */}
           <div className="flex items-center justify-end gap-3">
+            <ThemeToggle />
             <Link href={`/comic/${slug}`}>
-              <button className="rounded-2xl border border-zinc-800 bg-zinc-900 px-5 py-3 text-sm font-semibold text-zinc-300 transition hover:bg-zinc-800 hover:text-white">
+              <button className="rounded-xl border border-border bg-card px-3 py-2.5 text-sm font-semibold text-muted-foreground transition hover:bg-accent hover:text-foreground md:px-5 md:py-3">
                 Cancel
               </button>
             </Link>
@@ -352,17 +356,17 @@ export default function CreateChapterContent({
               open={showConfirmDialog}
               onOpenChange={setShowConfirmDialog}
             >
-              <AlertDialogContent className="bg-zinc-950 border-zinc-800">
+              <AlertDialogContent className="border-border bg-background">
                 <AlertDialogHeader>
-                  <AlertDialogTitle className="text-white">
+                  <AlertDialogTitle className="text-foreground">
                     Publish Chapter
                   </AlertDialogTitle>
-                  <AlertDialogDescription className="text-zinc-400">
+                  <AlertDialogDescription className="text-muted-foreground">
                     Are you sure you want to create this chapter?
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel className="border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-white">
+                  <AlertDialogCancel className="border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground">
                     Cancel
                   </AlertDialogCancel>
                   <AlertDialogAction
@@ -398,21 +402,23 @@ export default function CreateChapterContent({
       <div className="grid gap-6 p-6 xl:grid-cols-[360px_1fr]">
         {/* ================= LEFT ================= */}
         <div className="space-y-6">
-          <section className="rounded-3xl border border-zinc-800 bg-zinc-900/40 p-6">
+          <section className="rounded-3xl border border-border bg-card p-5 md:p-6">
             <div className="mb-6 flex items-center gap-2">
               <BookOpen className="h-4 w-4 text-indigo-400" />
 
-              <h2 className="text-lg font-bold text-white">Chapter Metadata</h2>
+              <h2 className="text-lg font-bold text-foreground">
+                Chapter Metadata
+              </h2>
             </div>
 
             <div className="space-y-5">
               <div>
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Chapter Number
                 </label>
                 <div className="flex items-center gap-2">
-                  <div className="flex flex-1 items-center gap-2 rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-2">
-                    <span className="text-xs font-semibold text-zinc-400">
+                  <div className="flex flex-1 items-center gap-2 rounded-2xl border border-border bg-background px-4 py-2">
+                    <span className="text-xs font-semibold text-muted-foreground">
                       Ch.
                     </span>
                     <input
@@ -422,7 +428,7 @@ export default function CreateChapterContent({
                       onChange={(e) => setChapterMain(Number(e.target.value))}
                       className="w-16 bg-transparent text-center text-sm font-bold text-indigo-400 outline-none"
                     />
-                    <span className="font-bold text-zinc-600">.</span>
+                    <span className="font-bold text-muted-foreground">.</span>
                     <input
                       type="number"
                       min="0"
@@ -435,7 +441,7 @@ export default function CreateChapterContent({
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Chapter Title
                 </label>
 
@@ -444,12 +450,12 @@ export default function CreateChapterContent({
                   value={chapterTitle}
                   onChange={(e) => setChapterTitle(e.target.value)}
                   placeholder={`Chapter ${chapterMain}.${chapterSub}`}
-                  className="w-full rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white outline-none transition focus:border-indigo-500"
+                  className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Chapter Summary
                   <span className="ml-2 text-[10px] normal-case tracking-normal">
                     (Optional)
@@ -460,12 +466,12 @@ export default function CreateChapterContent({
                   onChange={(e) => setChapterSummary(e.target.value)}
                   placeholder="Tulis ringkasan singkat peristiwa di chapter ini..."
                   rows={3}
-                  className="w-full resize-none rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white outline-none transition focus:border-indigo-500"
+                  className="w-full resize-none rounded-2xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Source Link{" "}
                   <span className="text-[10px] normal-case tracking-normal">
                     (Optional)
@@ -476,19 +482,19 @@ export default function CreateChapterContent({
                   value={sourceLink}
                   onChange={(e) => setSourceLink(e.target.value)}
                   placeholder="https://example.com/chapter/1"
-                  className="w-full rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white outline-none transition focus:border-indigo-500"
+                  className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Censorship
                 </label>
 
                 <select
                   value={contentType}
                   onChange={(e) => setContentType(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-200 outline-none transition focus:border-indigo-500"
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary"
                 >
                   {censorships.map((item) => (
                     <option key={item.id} value={item.id}>
@@ -499,14 +505,14 @@ export default function CreateChapterContent({
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Language
                 </label>
 
                 <select
                   value={language}
                   onChange={(e) => setLanguage(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-200 outline-none transition focus:border-indigo-500"
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary"
                 >
                   {languages.map((lang) => (
                     <option key={lang.code} value={lang.code}>
@@ -520,13 +526,15 @@ export default function CreateChapterContent({
         </div>
 
         {/* ================= RIGHT ================= */}
-        <div className="rounded-3xl border border-zinc-800 bg-zinc-900/40">
+        <div className="rounded-3xl border border-border bg-card">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-zinc-800 px-6 py-5">
+          <div className="flex flex-col gap-4 border-b border-border px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div>
-              <h2 className="text-lg font-bold text-white">Chapter Pages</h2>
+              <h2 className="text-lg font-bold text-foreground">
+                Chapter Pages
+              </h2>
 
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {pages.length} pages uploaded
               </p>
             </div>
@@ -543,7 +551,7 @@ export default function CreateChapterContent({
 
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="flex items-center gap-2 rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-zinc-300 transition hover:border-indigo-500 hover:bg-indigo-500/10 hover:text-white"
+                className="flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-muted-foreground transition hover:border-primary/50 hover:bg-primary/10 hover:text-foreground"
               >
                 <Plus className="h-4 w-4" />
                 Add Pages
@@ -551,7 +559,7 @@ export default function CreateChapterContent({
 
               <button
                 onClick={handleClearPages}
-                className="flex items-center gap-2 rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-zinc-300 transition hover:border-red-500 hover:bg-red-500/10 hover:text-white"
+                className="flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-muted-foreground transition hover:border-destructive/50 hover:bg-destructive/10 hover:text-destructive"
               >
                 <Trash2 className="h-4 w-4" />
                 Clear
@@ -562,11 +570,11 @@ export default function CreateChapterContent({
           {/* Empty */}
           {pages.length === 0 ? (
             <div className="flex h-120 flex-col items-center justify-center px-6 text-center">
-              <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-3xl border border-zinc-800 bg-zinc-900">
-                <ImageIcon className="h-8 w-8 text-zinc-600" />
+              <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-3xl border border-border bg-background">
+                <ImageIcon className="h-8 w-8 text-muted-foreground" />
               </div>
 
-              <h3 className="text-lg font-bold text-white">
+              <h3 className="text-lg font-bold text-foreground">
                 No Pages Uploaded
               </h3>
             </div>
@@ -630,14 +638,14 @@ const SortablePageCard = memo(function SortablePageCard({
     <div
       ref={setNodeRef}
       style={style}
-      className={`group relative overflow-hidden rounded-2xl border bg-zinc-950 ${
+      className={`group relative overflow-hidden rounded-2xl border bg-background ${
         isDragging
           ? "z-50 border-indigo-500 shadow-2xl shadow-indigo-500/20"
-          : "border-zinc-800"
+          : "border-border"
       }`}
     >
       {/* Image */}
-      <div className="aspect-3/4 overflow-hidden bg-zinc-800">
+      <div className="aspect-3/4 overflow-hidden bg-muted">
         {page.previewUrl ? (
           <img
             src={page.previewUrl}
@@ -647,13 +655,13 @@ const SortablePageCard = memo(function SortablePageCard({
             className="h-full w-full select-none object-cover pointer-events-none"
           />
         ) : (
-          <div className="h-full w-full bg-zinc-800" />
+          <div className="h-full w-full bg-muted" />
         )}
       </div>
 
       {/* Badge */}
       <div className="absolute left-2 top-2">
-        <span className="rounded-lg bg-zinc-950/90 px-2 py-1 text-[10px] font-bold text-indigo-400 backdrop-blur">
+        <span className="rounded-lg bg-card/90 px-2 py-1 text-[10px] font-bold text-primary backdrop-blur">
           #{page.page}
         </span>
       </div>
@@ -664,7 +672,7 @@ const SortablePageCard = memo(function SortablePageCard({
         <button
           {...attributes}
           {...listeners}
-          className="cursor-grab rounded-xl bg-zinc-950/90 p-2 text-zinc-300 backdrop-blur transition hover:text-white active:cursor-grabbing touch-none"
+          className="cursor-grab rounded-xl bg-card/90 p-2 text-muted-foreground backdrop-blur transition hover:text-foreground active:cursor-grabbing touch-none"
         >
           <GripVertical className="h-4 w-4" />
         </button>
