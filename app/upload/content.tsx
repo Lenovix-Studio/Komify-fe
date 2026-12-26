@@ -85,7 +85,7 @@ export default function UploadPageClient({
   const [tempPages, setTempPages] = useState<TempPage[]>([]);
   const [showExtractModal, setShowExtractModal] = useState(false);
   const [extractItems, setExtractItems] = useState<ExtractItem[]>([
-    { url: "", main: 1, sub: 0, title: "" },
+    { url: "", main: 1, sub: 0, title: "", language: languages[0]?.code || "" },
   ]);
   const [extracting, setExtracting] = useState(false);
   const [debugBrowser, setDebugBrowser] = useState(true);
@@ -712,7 +712,13 @@ export default function UploadPageClient({
           main: item.main,
           sub: item.sub,
           censorship_id: censorships.length > 0 ? censorships[0].id : "",
-          language: languages.length > 0 ? languages[0].code : "",
+          language:
+            item.language ||
+            (typeof data.language === "string"
+              ? data.language.toLowerCase()
+              : languages.length > 0
+                ? languages[0].code
+                : ""),
           pages: [],
         });
       }
@@ -747,7 +753,15 @@ export default function UploadPageClient({
       });
 
       setShowExtractModal(false);
-      setExtractItems([{ url: "", main: 1, sub: 0, title: "" }]);
+      setExtractItems([
+        {
+          url: "",
+          main: 1,
+          sub: 0,
+          title: "",
+          language: languages[0]?.code || "",
+        },
+      ]);
 
       toast.success("Metadata extracted successfully!", { id: toastId });
     } catch (error) {
@@ -1112,6 +1126,7 @@ export default function UploadPageClient({
         setKeepBrowserOpen={setKeepBrowserOpen}
         noProxy={noProxy}
         setNoProxy={setNoProxy}
+        languages={languages}
       />
 
       {/* FIX METADATA MODAL */}

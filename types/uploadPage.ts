@@ -37,6 +37,7 @@ export type Area = {
 export type MetadataResponse = {
   title?: string;
   alternative_title?: string;
+  language?: string;
   parodies?: string[];
   characters?: string[];
   artists?: string[];
@@ -74,3 +75,11 @@ export const fields = [
   { key: "groups", label: "Groups", placeholder: "Groups" },
   { key: "tags", label: "Tags", placeholder: "Tags" },
 ];
+
+export interface ExtractItem {
+  url: string;
+  main: number;
+  sub: number;
+  title: string;
+  language: string;
+}

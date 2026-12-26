@@ -13,13 +13,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
-export interface ExtractItem {
-  url: string;
-  main: number;
-  sub: number;
-  title: string;
-}
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { ExtractItem, Language } from "@/types/uploadPage";
 
 interface ExtractModalProps {
   isOpen: boolean;
@@ -34,6 +35,7 @@ interface ExtractModalProps {
   setKeepBrowserOpen: React.Dispatch<React.SetStateAction<boolean>>;
   noProxy: boolean;
   setNoProxy: React.Dispatch<React.SetStateAction<boolean>>;
+  languages: Language[];
 }
 
 export function ExtractModal({
@@ -49,20 +51,27 @@ export function ExtractModal({
   setKeepBrowserOpen,
   noProxy,
   setNoProxy,
+  languages,
 }: ExtractModalProps) {
   const addItem = () => {
     setExtractItems((prev) => {
-      const nextMain = prev.length > 0 ? prev[prev.length - 1].main + 1 : 1;
+      const nextMain =
+        prev.length > 0 ? Math.max(...prev.map((item) => item.main)) + 1 : 1;
       return [
-        ...prev,
         {
           url: "",
           main: nextMain,
           sub: 0,
           title: "",
+          language: languages[0]?.code || "",
         },
+        ...prev,
       ];
     });
+  };
+
+  const removeTopItem = () => {
+    setExtractItems((prev) => (prev.length > 1 ? prev.slice(1) : prev));
   };
 
   const removeItem = (index: number) => {
@@ -97,9 +106,34 @@ export function ExtractModal({
         {/* Content */}
         <div className="space-y-4 px-6 py-5 max-h-[60vh] overflow-y-auto">
           <div className="space-y-3">
-            <Label className="text-sm font-semibold text-zinc-700">
-              Source URLs & Chapter Details
-            </Label>
+            <div className="flex items-center justify-between">
+              <Label className="text-sm font-semibold text-zinc-700">
+                Chapters ({extractItems.length})
+              </Label>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={removeTopItem}
+                  disabled={extractItems.length <= 1}
+                  className="h-9 w-9 rounded-xl"
+                  title="Remove newest chapter"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={addItem}
+                  className="h-9 w-9 rounded-xl border-dashed"
+                  title="Add newest chapter"
+                >
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
 
             <div className="space-y-3.5">
               {extractItems.map((item, i) => (
@@ -142,6 +176,27 @@ export function ExtractModal({
                       className="h-10 flex-1 rounded-xl border border-zinc-200 bg-white px-3.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus-visible:ring-2 focus-visible:ring-indigo-500/20"
                     />
 
+                    <Select
+                      value={item.language?.toLowerCase() || ""}
+                      onValueChange={(value) =>
+                        updateItem(i, "language", value)
+                      }
+                    >
+                      <SelectTrigger className="h-10 w-32 shrink-0 rounded-xl border border-zinc-200 bg-white">
+                        <SelectValue placeholder="Language" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {languages.map((language) => (
+                          <SelectItem
+                            key={language.code}
+                            value={language.code.toLowerCase()}
+                          >
+                            {language.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+
                     {extractItems.length > 1 && (
                       <Button
                         type="button"
@@ -169,16 +224,6 @@ export function ExtractModal({
                 </div>
               ))}
             </div>
-
-            <Button
-              type="button"
-              variant="outline"
-              onClick={addItem}
-              className="w-full mt-2 h-11 rounded-2xl border-dashed border-2 border-zinc-200 text-zinc-500 hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50"
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              Add URL
-            </Button>
 
             <div className="mt-3 space-y-2 rounded-2xl border border-zinc-200 bg-white p-3.5">
               <label className="flex items-center gap-2.5 text-sm text-zinc-700">
