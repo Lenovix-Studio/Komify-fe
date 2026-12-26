@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
+import { ReportButton } from "@/components/report-button";
 
 const geistSans = Geist({
   variable: "--font-sans",
@@ -45,6 +46,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary">
         {children}
+        <ReportButton />
         <Toaster position="bottom-right" richColors />
       </body>
     </html>

@@ -5,6 +5,7 @@ import {
   Settings2,
   Activity,
   LayoutDashboard,
+  Flag,
 } from "lucide-react";
 import { Header } from "@/components/header";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import { CommonCodeTab } from "./common-code-tab";
 import { ResetSystemCard } from "./reset-system-card";
 import { LoggingTab } from "./logging-tab";
 import { DashboardTab } from "./dashboard-tab";
+import { ReportsTab } from "./reports-tab";
 
 export const metadata = {
   title: "Settings",
@@ -74,6 +76,13 @@ export default function SettingsPage() {
               <Settings2 className="h-4 w-4" />
               <span>Other</span>
             </TabsTrigger>
+            <TabsTrigger
+              value="reports"
+              className="flex items-center gap-2 rounded-xl px-5 py-2 text-sm font-semibold transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs"
+            >
+              <Flag className="h-4 w-4" />
+              <span>Reports</span>
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="dashboard" className="focus-visible:outline-none">
@@ -96,6 +105,9 @@ export default function SettingsPage() {
             className="space-y-6 focus-visible:outline-none"
           >
             <ResetSystemCard />
+          </TabsContent>
+          <TabsContent value="reports" className="focus-visible:outline-none">
+            <ReportsTab />
           </TabsContent>
         </Tabs>
       </main>

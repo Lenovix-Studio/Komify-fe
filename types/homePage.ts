@@ -26,3 +26,19 @@ export type HomepageResponse = {
     total_pages: number;
   };
 };
+
+export type Report = {
+  id: string;
+  category: string;
+  description: string;
+  page_url: string;
+  status: "OPEN" | "IN_PROGRESS" | "RESOLVED";
+  created_at: string;
+};
+
+export const categoryLabel: Record<string, string> = {
+  BUG: "Bug / error",
+  CONTENT: "Konten",
+  FEATURE: "Fitur",
+  OTHER: "Lainnya",
+};
