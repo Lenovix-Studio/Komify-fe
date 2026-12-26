@@ -90,6 +90,7 @@ export default function UploadPageClient({
   const [extracting, setExtracting] = useState(false);
   const [debugBrowser, setDebugBrowser] = useState(true);
   const [keepBrowserOpen, setKeepBrowserOpen] = useState(false);
+  const [noProxy, setNoProxy] = useState(true);
   const [isConfirming, setIsConfirming] = useState(false);
   const [activeUploadChapterId, setActiveUploadChapterId] = useState<
     string | null
@@ -668,6 +669,7 @@ export default function UploadPageClient({
           url,
           debugBrowser,
           keepBrowserOpen,
+          noProxy,
         );
         if (!result.success || !result.data) {
           throw new Error(
@@ -1108,6 +1110,8 @@ export default function UploadPageClient({
         setDebugBrowser={setDebugBrowser}
         keepBrowserOpen={keepBrowserOpen}
         setKeepBrowserOpen={setKeepBrowserOpen}
+        noProxy={noProxy}
+        setNoProxy={setNoProxy}
       />
 
       {/* FIX METADATA MODAL */}

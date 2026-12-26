@@ -49,6 +49,7 @@ export async function extractMetadataAction(
   url: string,
   debugBrowser = false,
   keepBrowserOpen = false,
+  noProxy = true,
 ): Promise<ActionResult> {
   try {
     const response = await fetch(`${BACKEND_URL}/scraper/metadata`, {
@@ -56,7 +57,7 @@ export async function extractMetadataAction(
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ url, debugBrowser, keepBrowserOpen }),
+      body: JSON.stringify({ url, debugBrowser, keepBrowserOpen, noProxy }),
     });
 
     if (!response.ok) {

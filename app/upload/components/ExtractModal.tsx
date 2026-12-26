@@ -32,6 +32,8 @@ interface ExtractModalProps {
   setDebugBrowser: React.Dispatch<React.SetStateAction<boolean>>;
   keepBrowserOpen: boolean;
   setKeepBrowserOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  noProxy: boolean;
+  setNoProxy: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export function ExtractModal({
@@ -45,6 +47,8 @@ export function ExtractModal({
   setDebugBrowser,
   keepBrowserOpen,
   setKeepBrowserOpen,
+  noProxy,
+  setNoProxy,
 }: ExtractModalProps) {
   const addItem = () => {
     setExtractItems((prev) => {
@@ -195,6 +199,15 @@ export function ExtractModal({
                   className="h-4 w-4 rounded border-zinc-300 accent-indigo-600 disabled:opacity-50"
                 />
                 Keep browser open after extraction
+              </label>
+              <label className="flex items-center gap-2.5 text-sm text-zinc-700">
+                <input
+                  type="checkbox"
+                  checked={noProxy}
+                  onChange={(event) => setNoProxy(event.target.checked)}
+                  className="h-4 w-4 rounded border-zinc-300 accent-indigo-600"
+                />
+                Don't use proxy
               </label>
             </div>
           </div>
