@@ -45,6 +45,14 @@ import {
   Language,
 } from "@/types/chapterPage";
 
+const getDefaultLanguageCode = (languages: Language[]) =>
+  languages.find(
+    (lang) =>
+      lang.code.toLowerCase() === "en" || lang.name.toLowerCase() === "english",
+  )?.code ||
+  languages[0]?.code ||
+  "";
+
 export default function CreateChapterContent({
   slug,
   initialNextChapterNumber,
@@ -66,7 +74,7 @@ export default function CreateChapterContent({
   const [censorships, setCensorships] =
     useState<Censorship[]>(initialCensorships);
   const [language, setLanguage] = useState(
-    initialLanguages.length > 0 ? initialLanguages[0].code : "",
+    getDefaultLanguageCode(initialLanguages),
   );
   const [contentType, setContentType] = useState(
     initialCensorships.length > 0 ? initialCensorships[0].id : "",
@@ -101,7 +109,7 @@ export default function CreateChapterContent({
         setCensorships(censorshipsData);
 
         if (languagesData.length > 0) {
-          setLanguage(languagesData[0].code);
+          setLanguage(getDefaultLanguageCode(languagesData));
         }
 
         if (censorshipsData.length > 0) {
