@@ -78,6 +78,7 @@ export default function ChapterEditContent({
   const [chapterSub, setChapterSub] = useState<number>(initialSub);
   const [chapterMetadata, setChapterMetadata] = useState({
     title: initialChapterData?.title || "",
+    summary: initialChapterData?.summary || "",
     source_link: initialChapterData?.source_link || "",
     censorship_id:
       censorships.find((c) => c.id === initialChapterData?.censorship?.id)
@@ -131,6 +132,7 @@ export default function ChapterEditContent({
       const formattedChapterNumber = `${chapterMain}.${chapterSub}`;
       const payload = {
         title: chapterMetadata.title,
+        summary: chapterMetadata.summary.trim() || null,
         source_link: chapterMetadata.source_link.trim() || null,
         chapter_number: formattedChapterNumber,
         censorship_id: chapterMetadata.censorship_id,
@@ -497,6 +499,26 @@ export default function ChapterEditContent({
                     }))
                   }
                   className="w-full rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white outline-none transition focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                  Chapter Summary{" "}
+                  <span className="text-[10px] normal-case tracking-normal">
+                    (Optional)
+                  </span>
+                </label>
+                <textarea
+                  value={chapterMetadata.summary}
+                  onChange={(e) =>
+                    setChapterMetadata((prev) => ({
+                      ...prev,
+                      summary: e.target.value,
+                    }))
+                  }
+                  rows={3}
+                  className="w-full resize-none rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white outline-none transition focus:border-indigo-500"
                 />
               </div>
 

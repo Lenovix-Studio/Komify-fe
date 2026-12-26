@@ -99,6 +99,7 @@ export function ComicDetailView({
 
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
+  const [characterSearchQuery, setCharacterSearchQuery] = useState("");
   const [sortOrder, setSortOrder] = useState<
     "latest" | "az" | "chapter-asc" | "chapter-desc"
   >("latest");
@@ -536,6 +537,7 @@ export function ComicDetailView({
                     label: "Characters",
                     type: "character" as MetadataType,
                     values: comic.characters,
+                    show: comic.category?.slug?.toLowerCase() !== "manhwa",
                   },
                   {
                     label: "Authors",
@@ -558,7 +560,12 @@ export function ComicDetailView({
                     values: comic.tags,
                   },
                 ]
-                  .filter((item) => item.values && item.values.length > 0)
+                  .filter(
+                    (item) =>
+                      item.values &&
+                      item.values.length > 0 &&
+                      item.show !== false,
+                  )
                   .map((item, index, array) => (
                     <MetadataRow
                       key={item.label}
@@ -606,6 +613,81 @@ export function ComicDetailView({
                   </p>
                 </div>
               )}
+
+              {comic.category?.slug?.toLowerCase() === "manhwa" &&
+                comic.characters?.length > 0 && (
+                  <div className="mt-6 max-w-4xl">
+                    <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                      <h2 className="text-base font-bold text-foreground">
+                        Characters
+                      </h2>
+                      <div className="relative sm:w-64">
+                        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <input
+                          type="search"
+                          value={characterSearchQuery}
+                          onChange={(event) =>
+                            setCharacterSearchQuery(event.target.value)
+                          }
+                          placeholder="Search character..."
+                          className="w-full rounded-xl border border-border/80 bg-background py-2 pl-9 pr-3 text-xs text-foreground placeholder:text-muted-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {(characterSearchQuery.trim()
+                        ? comic.characters.filter((character) =>
+                            character.name
+                              .toLowerCase()
+                              .includes(
+                                characterSearchQuery.trim().toLowerCase(),
+                              ),
+                          )
+                        : comic.characters.slice(0, 2)
+                      ).map((character) => (
+                        <article
+                          key={character.id}
+                          className="flex gap-3 rounded-2xl border border-border/80 bg-card p-3 shadow-xs"
+                        >
+                          {character.photo_path ? (
+                            <Image
+                              src={`${BACKEND_URL}${character.photo_path}`}
+                              alt={character.name}
+                              width={72}
+                              height={96}
+                              className="h-24 w-18 shrink-0 rounded-xl object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-24 w-18 shrink-0 items-center justify-center rounded-xl bg-muted text-lg font-bold text-muted-foreground">
+                              {character.name.slice(0, 1).toUpperCase()}
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <h3 className="truncate text-sm font-bold text-foreground">
+                              {character.name}
+                            </h3>
+                            <p className="mt-1 line-clamp-4 text-xs leading-relaxed text-muted-foreground">
+                              {character.background_story ||
+                                "Background story belum tersedia."}
+                            </p>
+                          </div>
+                        </article>
+                      ))}
+                      {characterSearchQuery.trim() &&
+                        comic.characters.filter((character) =>
+                          character.name
+                            .toLowerCase()
+                            .includes(
+                              characterSearchQuery.trim().toLowerCase(),
+                            ),
+                        ).length === 0 && (
+                          <p className="col-span-full rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+                            Character tidak ditemukan.
+                          </p>
+                        )}
+                    </div>
+                  </div>
+                )}
             </div>
           </div>
         </section>

@@ -102,6 +102,11 @@ export function SortableChapterCard({
             <h3 className="truncate text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
               {chapter.title}
             </h3>
+            {chapter.summary && (
+              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                {chapter.summary}
+              </p>
+            )}
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
               <span className="font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-md">
                 {chapter.total_pages} Pages

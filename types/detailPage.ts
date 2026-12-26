@@ -44,6 +44,8 @@ export type ComicMetadata = {
     id: string;
     name: string;
     slug: string;
+    photo_path?: string | null;
+    background_story?: string | null;
   }[];
 
   artists: {
@@ -78,6 +80,7 @@ export type ComicChapter = {
   id: string;
   title: string;
   chapter_number: string;
+  summary?: string | null;
   source_link: string | null;
   total_pages: number;
   published_at: string;

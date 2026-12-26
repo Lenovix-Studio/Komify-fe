@@ -69,6 +69,7 @@ export default function CreateChapterContent({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [pages, setPages] = useState<ChapterPage[]>([]);
   const [chapterTitle, setChapterTitle] = useState("");
+  const [chapterSummary, setChapterSummary] = useState("");
   const [sourceLink, setSourceLink] = useState("");
   const [languages, setLanguages] = useState<Language[]>(initialLanguages);
   const [censorships, setCensorships] =
@@ -229,6 +230,7 @@ export default function CreateChapterContent({
       const payload = {
         comic_id: slug,
         title: chapterTitle.trim() || `Chapter ${formattedChapterNumber}`,
+        summary: chapterSummary.trim() || null,
         source_link: sourceLink.trim() || null,
         chapter_number: formattedChapterNumber,
         language_code: language,
@@ -443,6 +445,22 @@ export default function CreateChapterContent({
                   onChange={(e) => setChapterTitle(e.target.value)}
                   placeholder={`Chapter ${chapterMain}.${chapterSub}`}
                   className="w-full rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white outline-none transition focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                  Chapter Summary
+                  <span className="ml-2 text-[10px] normal-case tracking-normal">
+                    (Optional)
+                  </span>
+                </label>
+                <textarea
+                  value={chapterSummary}
+                  onChange={(e) => setChapterSummary(e.target.value)}
+                  placeholder="Tulis ringkasan singkat peristiwa di chapter ini..."
+                  rows={3}
+                  className="w-full resize-none rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-white outline-none transition focus:border-indigo-500"
                 />
               </div>
 

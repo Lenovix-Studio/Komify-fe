@@ -67,6 +67,29 @@ export default function EditComicClient({
     status_id: initialStatusId,
     status_name: matchedStatus?.name || initialComic?.status?.name || "",
   });
+  const [characterDetails, setCharacterDetails] = useState<
+    Array<{
+      index: number;
+      name: string;
+      photo_path: string | null;
+      background_story: string;
+      photo_file: File | null;
+      photo_preview: string | null;
+      photo_removed: boolean;
+    }>
+  >(
+    (initialComic?.characters || []).map((character: any, index: number) => ({
+      index,
+      name: character.name,
+      photo_path: character.photo_path || null,
+      background_story: character.background_story || "",
+      photo_file: null,
+      photo_preview: character.photo_path
+        ? `${BACKEND_URL}${character.photo_path}`
+        : null,
+      photo_removed: false,
+    })),
+  );
   const [coverImage, setCoverImage] = useState<string | null>(
     initialComic?.cover_path
       ? `${BACKEND_URL}${initialComic.cover_path}`
@@ -233,6 +256,26 @@ export default function EditComicClient({
       };
 
       if (activeTemplate === "manhwa") {
+        const characterNames = metadata.characters
+          .split(",")
+          .map((name: string) => name.trim())
+          .filter(Boolean);
+        payloadMetadata.character_details = characterNames.map(
+          (name: string, index: number) => {
+            const detail = characterDetails.find(
+              (item) => item.name.trim().toLowerCase() === name.toLowerCase(),
+            );
+            return {
+              index,
+              name,
+              background_story: detail?.background_story || "",
+              photo_removed: detail?.photo_removed || false,
+            };
+          },
+        );
+      }
+
+      if (activeTemplate === "manhwa") {
         payloadMetadata.authors = metadata.authors;
         payloadMetadata.groups = "";
       } else {
@@ -251,6 +294,20 @@ export default function EditComicClient({
       );
       if (coverFile) {
         formData.append("cover", coverFile);
+      }
+      if (activeTemplate === "manhwa") {
+        const characterNames = metadata.characters
+          .split(",")
+          .map((name: string) => name.trim())
+          .filter(Boolean);
+        characterNames.forEach((name: string, index: number) => {
+          const detail = characterDetails.find(
+            (item) => item.name.trim().toLowerCase() === name.toLowerCase(),
+          );
+          if (detail?.photo_file) {
+            formData.append(`character_photo_${index}`, detail.photo_file);
+          }
+        });
       }
 
       const response = await fetch(`${BACKEND_URL}/comics/${slug}`, {
@@ -585,6 +642,146 @@ export default function EditComicClient({
                     />
                   </div>
                 ))}
+
+              {activeTemplate === "manhwa" && (
+                <div className="mt-5 border-t border-border/60 pt-5">
+                  <div className="mb-3">
+                    <label className="text-xs font-semibold text-foreground/80">
+                      Character Details
+                    </label>
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      Foto dan background story karakter manhwa
+                    </p>
+                  </div>
+
+                  <div className="space-y-3">
+                    {metadata.characters
+                      .split(",")
+                      .map((name: string) => name.trim())
+                      .filter(Boolean)
+                      .map((name: string, index: number) => {
+                        const detail = characterDetails.find(
+                          (item) =>
+                            item.name.trim().toLowerCase() ===
+                            name.toLowerCase(),
+                        );
+                        const updateDetail = (
+                          patch: Partial<(typeof characterDetails)[number]>,
+                        ) => {
+                          setCharacterDetails((prev) => {
+                            const existing = prev.find(
+                              (item) =>
+                                item.name.trim().toLowerCase() ===
+                                name.toLowerCase(),
+                            );
+                            if (existing) {
+                              return prev.map((item) =>
+                                item.name.trim().toLowerCase() ===
+                                name.toLowerCase()
+                                  ? { ...item, ...patch }
+                                  : item,
+                              );
+                            }
+                            return [
+                              ...prev,
+                              {
+                                index,
+                                name,
+                                photo_path: null,
+                                background_story: "",
+                                photo_file: null,
+                                photo_preview: null,
+                                photo_removed: false,
+                                ...patch,
+                              },
+                            ];
+                          });
+                        };
+
+                        return (
+                          <div
+                            key={`${name}-${index}`}
+                            className="rounded-2xl border border-border/80 bg-background p-3"
+                          >
+                            <div className="flex gap-3">
+                              <div className="shrink-0">
+                                {detail?.photo_preview ? (
+                                  <img
+                                    src={detail.photo_preview}
+                                    alt={name}
+                                    className="h-24 w-18 rounded-xl object-cover"
+                                  />
+                                ) : (
+                                  <div className="flex h-24 w-18 items-center justify-center rounded-xl bg-muted text-lg font-bold text-muted-foreground">
+                                    {name.slice(0, 1).toUpperCase()}
+                                  </div>
+                                )}
+                                <div className="mt-2 flex gap-1">
+                                  <label className="cursor-pointer rounded-lg border border-border px-2 py-1 text-[10px] font-medium text-foreground hover:bg-accent">
+                                    Foto
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      className="hidden"
+                                      onChange={(event) => {
+                                        const file = event.target.files?.[0];
+                                        if (!file) return;
+                                        updateDetail({
+                                          photo_file: file,
+                                          photo_preview:
+                                            URL.createObjectURL(file),
+                                          photo_removed: false,
+                                        });
+                                      }}
+                                    />
+                                  </label>
+                                  {detail?.photo_preview && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        updateDetail({
+                                          photo_file: null,
+                                          photo_preview: null,
+                                          photo_removed: true,
+                                        })
+                                      }
+                                      className="rounded-lg border border-destructive/30 px-2 py-1 text-[10px] font-medium text-destructive"
+                                    >
+                                      Hapus
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div className="min-w-0 flex-1">
+                                <p className="mb-2 text-sm font-bold text-foreground">
+                                  {name}
+                                </p>
+                                <textarea
+                                  rows={4}
+                                  value={detail?.background_story || ""}
+                                  onChange={(event) =>
+                                    updateDetail({
+                                      background_story: event.target.value,
+                                    })
+                                  }
+                                  placeholder="Background story karakter..."
+                                  className="w-full resize-none rounded-xl border border-input bg-background px-3 py-2 text-xs leading-relaxed text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+
+                    {!metadata.characters.trim() && (
+                      <p className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+                        Tambahkan nama character pada field Characters.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </section>
         </div>
