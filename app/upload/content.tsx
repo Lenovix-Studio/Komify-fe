@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import {
   Censorship,
   Chapter,
+  ExtractItem,
   Language,
   Status,
   TempPage,
@@ -54,7 +55,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ChapterListSection } from "./components/ChapterListSection";
-import { ExtractItem } from "./components/ExtractModal";
 
 type UploadPageClientProps = {
   statuses: Status[];
