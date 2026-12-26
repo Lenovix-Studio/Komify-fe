@@ -24,7 +24,7 @@ interface ImageCropModalProps {
   zoom?: any;
   setZoom?: any;
   onCropComplete: (croppedArea: Area, croppedAreaPixels: Area) => void;
-  saveCroppedImage: () => void;
+  saveCroppedImage: (pixelCrop: Area) => void;
   skipCrop: () => void;
 }
 
@@ -67,7 +67,15 @@ export function ImageCropModal({
 
   const handleApply = () => {
     if (!imgRef.current) return;
-    saveCroppedImage();
+    const { naturalWidth, naturalHeight } = imgRef.current;
+    const pixelCrop = {
+      x: (crop.x * naturalWidth) / 100,
+      y: (crop.y * naturalHeight) / 100,
+      width: (crop.width * naturalWidth) / 100,
+      height: (crop.height * naturalHeight) / 100,
+    };
+    onCropComplete(crop as unknown as Area, pixelCrop);
+    saveCroppedImage(pixelCrop);
   };
 
   return (

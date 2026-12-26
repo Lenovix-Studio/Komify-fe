@@ -74,6 +74,7 @@ export default function UploadPageClient({
   const [isPublishing, setIsPublishing] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [coverImage, setCoverImage] = useState<string | null>(null);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
   const [originalSrc, setOriginalSrc] = useState<string | null>(null);
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
@@ -224,12 +225,12 @@ export default function UploadPageClient({
       // =========================
       // COVER
       // =========================
-      if (typeof coverImage === "string") {
+      if (coverFile) {
+        formData.append("cover", coverFile);
+      } else if (coverImage) {
         const response = await fetch(coverImage);
         const coverBlob = await response.blob();
         formData.append("cover", coverBlob, "cover.jpg");
-      } else {
-        formData.append("cover", coverImage!);
       }
 
       // =========================
@@ -359,6 +360,7 @@ export default function UploadPageClient({
   const handleCoverChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setCoverFile(file);
       const reader = new FileReader();
       reader.addEventListener("load", () => {
         const resultStr = reader.result as string;
@@ -386,18 +388,32 @@ export default function UploadPageClient({
   const skipCrop = () => {
     if (!originalSrc) return;
     setCoverImage(originalSrc);
+    fetch(originalSrc)
+      .then((response) => response.blob())
+      .then((blob) =>
+        setCoverFile(
+          new File([blob], "cover.jpg", {
+            type: blob.type || "image/jpeg",
+          }),
+        ),
+      )
+      .catch((error) => console.error("Failed to prepare cover file:", error));
     setImageSrc(null);
   };
 
-  const saveCroppedImage = async () => {
-    if (!imageSrc || !croppedAreaPixels) return;
+  const saveCroppedImage = async (pixelCrop = croppedAreaPixels) => {
+    if (!imageSrc || !pixelCrop) return;
     try {
-      const cropped = await getCroppedImg(
-        imageSrc,
-        croppedAreaPixels,
-        rotation,
-      );
+      const cropped = await getCroppedImg(imageSrc, pixelCrop, rotation);
+      if (!cropped) throw new Error("Failed to crop image");
       setCoverImage(cropped);
+      const response = await fetch(cropped);
+      const blob = await response.blob();
+      setCoverFile(
+        new File([blob], "cover.jpg", {
+          type: blob.type || "image/jpeg",
+        }),
+      );
       setSavedCrop(crop);
       setSavedRotation(rotation);
       setSavedZoom(zoom);

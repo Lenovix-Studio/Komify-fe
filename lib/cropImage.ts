@@ -13,10 +13,10 @@ export async function getCroppedImg(
   rotation = 0,
 ): Promise<string | null> {
   const image = await createImage(imageSrc);
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
+  const sourceCanvas = document.createElement("canvas");
+  const sourceCtx = sourceCanvas.getContext("2d");
 
-  if (!ctx) return null;
+  if (!sourceCtx) return null;
 
   const rotRad = (rotation * Math.PI) / 180;
   const { width: bWidth, height: bHeight } = {
@@ -28,32 +28,47 @@ export async function getCroppedImg(
       Math.abs(Math.cos(rotRad) * image.height),
   };
 
-  canvas.width = bWidth;
-  canvas.height = bHeight;
+  sourceCanvas.width = bWidth;
+  sourceCanvas.height = bHeight;
 
-  ctx.translate(bWidth / 2, bHeight / 2);
-  ctx.rotate(rotRad);
-  ctx.translate(-image.width / 2, -image.height / 2);
+  sourceCtx.translate(bWidth / 2, bHeight / 2);
+  sourceCtx.rotate(rotRad);
+  sourceCtx.translate(-image.width / 2, -image.height / 2);
 
-  ctx.drawImage(image, 0, 0);
+  sourceCtx.drawImage(image, 0, 0);
 
-  const data = ctx.getImageData(
-    pixelCrop.x,
-    pixelCrop.y,
-    pixelCrop.width,
-    pixelCrop.height,
+  const sx = Math.max(0, Math.floor(pixelCrop.x));
+  const sy = Math.max(0, Math.floor(pixelCrop.y));
+  const sw = Math.min(
+    Math.max(1, Math.floor(pixelCrop.width)),
+    sourceCanvas.width - sx,
+  );
+  const sh = Math.min(
+    Math.max(1, Math.floor(pixelCrop.height)),
+    sourceCanvas.height - sy,
   );
 
-  canvas.width = pixelCrop.width;
-  canvas.height = pixelCrop.height;
+  if (sw <= 0 || sh <= 0) return null;
 
-  ctx.putImageData(data, 0, 0);
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  canvas.width = sw;
+  canvas.height = sh;
+  ctx.drawImage(sourceCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
 
   return new Promise((resolve) => {
-    canvas.toBlob((file) => {
-      if (file) {
-        resolve(URL.createObjectURL(file));
-      }
-    }, "image/jpeg");
+    canvas.toBlob(
+      (file) => {
+        if (file) {
+          resolve(URL.createObjectURL(file));
+        } else {
+          resolve(null);
+        }
+      },
+      "image/jpeg",
+      0.92,
+    );
   });
 }

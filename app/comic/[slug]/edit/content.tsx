@@ -207,14 +207,10 @@ export default function EditComicClient({
     setImageSrc(null);
   };
 
-  const saveCroppedImage = async () => {
-    if (!imageSrc || !croppedAreaPixels) return;
+  const saveCroppedImage = async (pixelCrop = croppedAreaPixels) => {
+    if (!imageSrc || !pixelCrop) return;
     try {
-      const cropped = await getCroppedImg(
-        imageSrc,
-        croppedAreaPixels,
-        rotation,
-      );
+      const cropped = await getCroppedImg(imageSrc, pixelCrop, rotation);
       if (!cropped) throw new Error("Failed to crop image");
 
       setCoverImage(cropped);
